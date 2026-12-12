@@ -1,2 +1,2 @@
-# -3xploit.github.io
+# 3xploit.github.io
 Personal Cybersecurity Research Blog
