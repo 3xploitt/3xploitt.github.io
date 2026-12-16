@@ -20,3 +20,94 @@
 .post-preview:hover {
   border-color: rgba(34, 211, 238, 0.28);
 }
+
+/* Keep long technical content and media inside the available viewport. */
+html,
+body {
+  max-width: 100%;
+}
+
+body {
+  overflow-x: clip;
+}
+
+img,
+video,
+iframe,
+embed,
+object,
+svg {
+  max-width: 100%;
+}
+
+main,
+main .content,
+#main-wrapper,
+#main-wrapper > .container {
+  min-width: 0;
+}
+
+main .content {
+  overflow-wrap: anywhere;
+}
+
+main .content pre,
+main .content .highlight {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table-wrapper {
+  max-width: 100%;
+}
+
+#tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+#tags .tag {
+  margin: 0;
+  line-height: 1.75rem;
+}
+
+@media (max-width: 576px) {
+  h1 {
+    font-size: clamp(1.6rem, 7vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  main .content {
+    font-size: 1rem;
+  }
+
+  #tags {
+    justify-content: flex-start !important;
+    gap: 0.4rem;
+  }
+
+  #tags .tag {
+    padding: 0.15rem 0.55rem;
+    font-size: 0.95rem;
+  }
+
+  #sidebar {
+    max-width: min(260px, 85vw);
+  }
+
+  [sidebar-display] #main-wrapper {
+    transform: translateX(min(260px, 85vw));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

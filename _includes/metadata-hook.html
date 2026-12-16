@@ -1,1 +1,12 @@
 <link rel="stylesheet" href="{{ '/assets/css/custom.css' | relative_url }}" />
+
+<script>
+  // Correct the upstream theme's malformed viewport declaration and preserve pinch zoom.
+  const viewportMeta = document.querySelector('meta[name="viewport"]');
+  if (viewportMeta) {
+    viewportMeta.setAttribute(
+      "content",
+      "width=device-width, initial-scale=1, viewport-fit=cover",
+    );
+  }
+</script>
