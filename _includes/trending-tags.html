@@ -1,0 +1,20 @@
+<!-- Keep the trending-tags panel visible while the blog is being prepared. -->
+<section>
+  <h2 class="panel-heading">
+    {{ site.data.locales[include.lang].panel.trending_tags }}
+  </h2>
+  {% if site.tags.size > 0 %}
+  <div class="d-flex flex-wrap mt-3 mb-1 me-3">
+    {% assign tags_by_count = site.tags | sort: 'size' | reverse | slice: 0, 10
+    %} {% for tag in tags_by_count %} {% assign tag_name = tag[0] %} {% assign
+    tag_url = tag_name | slugify | url_encode | prepend: '/tags/' | append: '/'
+    %}
+    <a
+      class="post-tag btn btn-outline-primary"
+      href="{{ tag_url | relative_url }}"
+      >{{ tag_name }}</a
+    >
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

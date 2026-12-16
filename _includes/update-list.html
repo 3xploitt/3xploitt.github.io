@@ -1,0 +1,16 @@
+<!-- Keep the recent-post panel visible while the blog is being prepared. -->
+<section id="access-lastmod">
+  <h2 class="panel-heading">
+    {{ site.data.locales[include.lang].panel.lastmod }}
+  </h2>
+  {% if site.posts.size > 0 %}
+  <ul class="content list-unstyled ps-0 pb-1 ms-1 mt-2">
+    {% assign recent_posts = site.posts | slice: 0, 5 %} {% for post in
+    recent_posts %}
+    <li class="text-truncate lh-lg">
+      <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
