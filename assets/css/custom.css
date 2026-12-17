@@ -40,6 +40,10 @@ svg {
   max-width: 100%;
 }
 
+img {
+  height: auto;
+}
+
 main,
 main .content,
 #main-wrapper,
@@ -59,6 +63,7 @@ main .content .highlight {
 
 .table-wrapper {
   max-width: 100%;
+  overflow-x: auto;
 }
 
 #tags {
@@ -70,6 +75,22 @@ main .content .highlight {
 #tags .tag {
   margin: 0;
   line-height: 1.75rem;
+}
+
+@media (max-width: 991.98px) {
+  #topbar-title {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin-inline: 0.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  body[sidebar-display] #topbar-title {
+    visibility: hidden;
+  }
 }
 
 @media (max-width: 576px) {
@@ -90,14 +111,6 @@ main .content .highlight {
   #tags .tag {
     padding: 0.15rem 0.55rem;
     font-size: 0.95rem;
-  }
-
-  #sidebar {
-    max-width: min(260px, 85vw);
-  }
-
-  [sidebar-display] #main-wrapper {
-    transform: translateX(min(260px, 85vw));
   }
 }
 
