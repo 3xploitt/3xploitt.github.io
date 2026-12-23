@@ -4,9 +4,6 @@ date: 2026-12-19 00:00:00 +0100
 author: 3xploitt
 categories: [TryHackMe, Linux]
 tags: [tryhackme, linux, ssh, john, lxd, privilege-escalation, ctf]
-image:
-  path: /image/GamingServer/Screenshot%20from%202026-12-17%2022-04-55.png
-  alt: "House of Danak fantasy warrior artwork"
 description: "My TryHackMe GamingServer walkthrough, beginning with Nmap reconnaissance and tracing the clues toward an SSH foothold."
 ---
 
@@ -27,7 +24,7 @@ PORT   STATE SERVICE
 
 Both SSH and HTTP were available, but SSH was not useful without credentials, so I focused on the web service first. Opening the page in Mozilla Firefox showed what looked like a standard website. I pressed `Ctrl+U` to inspect its source, looking for anything the rendered page might not reveal. That turned up a useful clue: a comment identified **`john`** as a user on the machine.
 
-![The source-code view showing the comment that identifies john.](/image/GamingServer/Screenshot%20from%202026-12-17%2022-08-04%20copy.png)
+The source-code view showed a comment identifying `john` as a user on the machine.
 
 ## Checking `robots.txt`
 
@@ -42,8 +39,6 @@ Allow: /
 ```
 
 The `robots.txt` entry pointed me to an `/uploads/` directory, so I opened it to see what had been left there. The directory listing revealed three files: `dict.lst`, `manifesto.txt`, and `meme.jpg`.
-
-![The uploads directory listing the files dict.lst, manifesto.txt, and meme.jpg.](/image/GamingServer/Screenshot%20from%202026-12-17%2022-09-33%20copy.png)
 
 I went back to the Gobuster output from my earlier scan to check whether I had missed anything. Most of the useful-looking responses were familiar pages, but one result stood out: `/secret` returned a redirect. That gave me another path to inspect.
 
@@ -108,8 +103,6 @@ chukwuka7@chukwuka:~$
 
 I opened `secretKey` to see what the file contained. The `BEGIN RSA PRIVATE KEY` and `END RSA PRIVATE KEY` markers identify it as an RSA private key, while `Proc-Type: 4,ENCRYPTED` indicates that the key is encrypted. The `DEK-Info` header specifies the cipher metadata; the long encoded section between the markers is the protected key data, not a password. So this is the SSH private-key file itself, and it needs its passphrase before an SSH client can use it.
 
-![The contents of secretKey showing an encrypted RSA private key.](/image/GamingServer/Pasted%20image.png)
-
 Because the key is encrypted, I needed to check whether its passphrase could be recovered before using it for SSH. John the Ripper includes a helper that reads an encrypted SSH private key and represents its encryption data in a format John can process. I ran that helper against `secretKey`; the output was a long `$sshng$` record, not the passphrase itself. I’ve shortened the record here rather than publishing the full crackable hash.
 
 ```text
@@ -118,15 +111,9 @@ secretKey:$sshng$1$16$[key parameters and encrypted data omitted]
 
 I saved the converted output as `secret.hash`, then asked John to test it against the `password.lst` wordlist I had available. John completed the run and identified **`letmein`** as the passphrase for `secretKey`. That unlocked the encrypted private key; it was not yet the SSH account password.
 
-![John the Ripper recovering the passphrase for secretKey.](/image/GamingServer/Screenshot%20from%202026-12-17%2023-39-15.png)
-
 The recovered passphrase is also a common entry found in RockYou, which helps explain why a wordlist could uncover it. With it in hand, I used `secretKey` to connect over SSH as `john`. After I entered the passphrase, the server accepted the key and opened a shell. The Ubuntu 18.04.4 login banner confirmed that I had reached the lab machine as the intended user.
 
-![SSH login from my terminal, showing the secretKey passphrase prompt and a shell as john.](/image/GamingServer/Pasted%20image%20(2).png)
-
 With a shell on the target, I checked the files in `john`’s home directory and retrieved `user.txt`. That completed the user-level objective, so I submitted the flag in the room to claim the points.
-
-![Terminal output showing the user.txt flag retrieved from john's account.](/image/GamingServer/Pasted%20image%20(3).png)
 
 ## Privilege escalation: the LXD group
 
